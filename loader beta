@@ -1,19 +1,19 @@
 -- ai.cc loader — crack by @kaleki
--- Small loader: берёт скрипты с GitHub raw и запускает через loadstring.
---
--- 1. Залей ai.cc.lua в свой GitHub-репозиторий (папка main / branch main).
--- 2. Впиши ниже RAW_BASE — прямую ссылку на папку raw:
---    https://raw.githubusercontent.com/ТВОЙ_НИК/РЕПО/main/
--- 3. Новый кряк = одна строка в CRACKS (поле file — имя .lua в репо).
-local RAW_BASE = "https://raw.githubusercontent.com/USER/REPO/main/" -- FILL: ник/репо/ветка
+-- GitHub raw + loadstring. Репо: qweasdww58-hash/crxck (main)
+-- Файлы в корне репо: loader (этот файл), ai.cc.lua (кряк).
+-- Новый кряк = строка в CRACKS.
+
+local RAW_BASE = "https://raw.githubusercontent.com/qweasdww58-hash/crxck/refs/heads/main/"
 local CACHE_BUST = true
+
 local CRACKS = {
-    { id = "ai_cc", name = "ai.cc", desc = "nokey · баннер crack by @kaleki", file = "ai.cc.lua" },
+    { id = "ai_cc", name = "ai.cc", desc = "nokey", file = "ai.cc.lua" },
 }
+
 local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local localPlayer = Players.LocalPlayer
+
 local function getParent()
     if gethui then
         local ok, h = pcall(gethui)
@@ -23,6 +23,7 @@ local function getParent()
     if ok and cg then return cg end
     return localPlayer:WaitForChild("PlayerGui")
 end
+
 local function httpGet(url)
     if game.HttpGet then
         local ok, body = pcall(function() return game:HttpGet(url) end)
@@ -35,36 +36,43 @@ local function httpGet(url)
     end
     return nil, "нет game:HttpGet / request"
 end
+
 local parent = getParent()
 local old = parent:FindFirstChild("ai_cc_Loader")
 if old then old:Destroy() end
+
 local C = {
-    bg = Color3.fromRGB(13, 13, 18),
-    panel = Color3.fromRGB(20, 20, 28),
-    card = Color3.fromRGB(28, 28, 39),
-    cardHover = Color3.fromRGB(40, 40, 56),
-    accent = Color3.fromRGB(168, 85, 247),
-    accent2 = Color3.fromRGB(241, 196, 15),
-    text = Color3.fromRGB(240, 240, 248),
-    muted = Color3.fromRGB(150, 150, 170),
-    ok = Color3.fromRGB(74, 222, 128),
-    err = Color3.fromRGB(248, 113, 113),
+    black = Color3.fromRGB(0, 0, 0),
+    panel = Color3.fromRGB(6, 6, 6),
+    card = Color3.fromRGB(12, 12, 12),
+    hover = Color3.fromRGB(22, 22, 22),
+    line = Color3.fromRGB(32, 32, 32),
+    text = Color3.fromRGB(232, 232, 232),
+    dim = Color3.fromRGB(105, 105, 105),
+    green = Color3.fromRGB(74, 222, 128),
+    red = Color3.fromRGB(248, 113, 113),
 }
+
+local FONT = Enum.Font.Code
+local FONT_BOLD = Enum.Font.Code
+
 local function corner(inst, px)
-    local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0, px or 10)
-    c.Parent = inst
-    return c
+    if px and px > 0 then
+        local c = Instance.new("UICorner")
+        c.CornerRadius = UDim.new(0, px)
+        c.Parent = inst
+    end
 end
-local function stroke(inst, color, thickness, transparency)
+
+local function border(inst, color)
     local s = Instance.new("UIStroke")
     s.Color = color
-    s.Thickness = thickness or 1
-    s.Transparency = transparency or 0
+    s.Thickness = 1
     s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
     s.Parent = inst
     return s
 end
+
 local root = Instance.new("ScreenGui")
 root.Name = "ai_cc_Loader"
 root.IgnoreGuiInset = true
@@ -72,117 +80,120 @@ root.ResetOnSpawn = false
 root.DisplayOrder = 2147483600
 root.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 root.Parent = parent
+
 local panel = Instance.new("Frame")
 panel.Name = "Panel"
-panel.Size = UDim2.new(0, 560, 0, 330)
-panel.Position = UDim2.new(0.5, -280, 0.5, -165)
+panel.Size = UDim2.new(0, 520, 0, 306)
+panel.Position = UDim2.new(0.5, -260, 0.5, -153)
 panel.BackgroundColor3 = C.panel
 panel.BorderSizePixel = 0
 panel.Active = true
 panel.Parent = root
-corner(panel, 16)
-stroke(panel, C.accent, 1, 0.55)
+border(panel, C.line)
+
 local header = Instance.new("Frame")
 header.Name = "Header"
-header.Size = UDim2.new(1, 0, 0, 74)
-header.BackgroundColor3 = C.card
+header.Size = UDim2.new(1, 0, 0, 62)
+header.BackgroundColor3 = C.black
 header.BorderSizePixel = 0
 header.Parent = panel
-corner(header, 16)
-local headerCover = Instance.new("Frame")
-headerCover.Size = UDim2.new(1, 0, 0, 22)
-headerCover.Position = UDim2.new(0, 0, 1, -22)
-headerCover.BackgroundColor3 = C.card
-headerCover.BorderSizePixel = 0
-headerCover.Parent = header
-local titleDot = Instance.new("Frame")
-titleDot.Size = UDim2.new(0, 10, 0, 10)
-titleDot.Position = UDim2.new(0, 22, 0, 22)
-titleDot.BackgroundColor3 = C.accent
-titleDot.BorderSizePixel = 0
-titleDot.Parent = header
-corner(titleDot, 99)
+
+local headerLine = Instance.new("Frame")
+headerLine.Size = UDim2.new(1, 0, 0, 1)
+headerLine.Position = UDim2.new(0, 0, 1, -1)
+headerLine.BackgroundColor3 = C.line
+headerLine.BorderSizePixel = 0
+headerLine.Parent = header
+
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(0, 320, 0, 26)
-title.Position = UDim2.new(0, 40, 0, 14)
+title.Size = UDim2.new(0, 340, 0, 24)
+title.Position = UDim2.new(0, 16, 0, 12)
 title.BackgroundTransparency = 1
-title.Text = "ai.cc loader"
+title.Text = "> ai.cc_loader"
 title.TextColor3 = C.text
-title.Font = Enum.Font.GothamBold
-title.TextSize = 20
+title.Font = FONT_BOLD
+title.TextSize = 18
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.Parent = header
+
 local subtitle = Instance.new("TextLabel")
-subtitle.Size = UDim2.new(0, 420, 0, 18)
-subtitle.Position = UDim2.new(0, 22, 0, 44)
+subtitle.Size = UDim2.new(0, 400, 0, 16)
+subtitle.Position = UDim2.new(0, 16, 0, 36)
 subtitle.BackgroundTransparency = 1
-subtitle.Text = "кряков: " .. tostring(#CRACKS) .. " · выбор кряка → запуск с GitHub"
-subtitle.TextColor3 = C.muted
-subtitle.Font = Enum.Font.GothamMedium
+subtitle.Text = "cracks: " .. tostring(#CRACKS) .. " // select and run"
+subtitle.TextColor3 = C.dim
+subtitle.Font = FONT
 subtitle.TextSize = 13
 subtitle.TextXAlignment = Enum.TextXAlignment.Left
 subtitle.Parent = header
+
 local minBtn = Instance.new("TextButton")
-minBtn.Size = UDim2.new(0, 30, 0, 30)
-minBtn.Position = UDim2.new(1, -70, 0, 14)
-minBtn.BackgroundColor3 = C.panel
+minBtn.Size = UDim2.new(0, 28, 0, 24)
+minBtn.Position = UDim2.new(1, -66, 0, 12)
+minBtn.BackgroundColor3 = C.card
 minBtn.BorderSizePixel = 0
-minBtn.Text = "—"
-minBtn.TextColor3 = C.muted
-minBtn.Font = Enum.Font.GothamBold
-minBtn.TextSize = 16
+minBtn.Text = "_"
+minBtn.TextColor3 = C.dim
+minBtn.Font = FONT_BOLD
+minBtn.TextSize = 14
 minBtn.AutoButtonColor = true
 minBtn.Parent = header
-corner(minBtn, 8)
+border(minBtn, C.line)
+
 local closeBtn = Instance.new("TextButton")
-closeBtn.Size = UDim2.new(0, 30, 0, 30)
-closeBtn.Position = UDim2.new(1, -36, 0, 14)
-closeBtn.BackgroundColor3 = C.panel
+closeBtn.Size = UDim2.new(0, 28, 0, 24)
+closeBtn.Position = UDim2.new(1, -34, 0, 12)
+closeBtn.BackgroundColor3 = C.card
 closeBtn.BorderSizePixel = 0
-closeBtn.Text = "×"
-closeBtn.TextColor3 = C.muted
-closeBtn.Font = Enum.Font.GothamBold
-closeBtn.TextSize = 18
+closeBtn.Text = "x"
+closeBtn.TextColor3 = C.dim
+closeBtn.Font = FONT_BOLD
+closeBtn.TextSize = 14
 closeBtn.AutoButtonColor = true
 closeBtn.Parent = header
-corner(closeBtn, 8)
+border(closeBtn, C.line)
+
 local list = Instance.new("ScrollingFrame")
-list.Size = UDim2.new(1, -32, 1, -144)
-list.Position = UDim2.new(0, 16, 0, 88)
+list.Size = UDim2.new(1, -32, 1, -126)
+list.Position = UDim2.new(0, 16, 0, 74)
 list.BackgroundTransparency = 1
 list.BorderSizePixel = 0
-list.ScrollBarThickness = 4
-list.ScrollBarImageColor3 = C.accent
+list.ScrollBarThickness = 2
+list.ScrollBarImageColor3 = C.line
 list.CanvasSize = UDim2.new(0, 0, 0, 0)
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.Parent = panel
+
 local listLayout = Instance.new("UIListLayout")
 listLayout.SortOrder = Enum.SortOrder.LayoutOrder
-listLayout.Padding = UDim.new(0, 10)
+listLayout.Padding = UDim.new(0, 8)
 listLayout.Parent = list
+
 local status = Instance.new("TextLabel")
 status.Name = "Status"
-status.Size = UDim2.new(1, -32, 0, 38)
-status.Position = UDim2.new(0, 16, 1, -46)
-status.BackgroundColor3 = C.bg
+status.Size = UDim2.new(1, -32, 0, 34)
+status.Position = UDim2.new(0, 16, 1, -42)
+status.BackgroundColor3 = C.black
 status.BorderSizePixel = 0
-status.Text = "Готов. Выбери кряк."
-status.TextColor3 = C.muted
-status.Font = Enum.Font.GothamMedium
+status.Text = "> ready"
+status.TextColor3 = C.dim
+status.Font = FONT
 status.TextSize = 13
 status.TextWrapped = true
 status.TextXAlignment = Enum.TextXAlignment.Left
 status.ClipsDescendants = true
 status.Parent = panel
-corner(status, 8)
+border(status, C.line)
 local statusPad = Instance.new("UIPadding")
-statusPad.PaddingLeft = UDim.new(0, 10)
-statusPad.PaddingRight = UDim.new(0, 10)
+statusPad.PaddingLeft = UDim.new(0, 8)
+statusPad.PaddingRight = UDim.new(0, 8)
 statusPad.Parent = status
+
 local function setStatus(text, color)
-    status.Text = text
-    status.TextColor3 = color or C.muted
+    status.Text = "> " .. text
+    status.TextColor3 = color or C.dim
 end
+
 local function crackUrl(crack)
     local base = crack.host or RAW_BASE
     if string.sub(base, -1) ~= "/" then base = base .. "/" end
@@ -192,127 +203,137 @@ local function crackUrl(crack)
     end
     return url
 end
+
 local function runCrack(crack)
     local url = crackUrl(crack)
-    if string.find(url, "USER/REPO", 1, true) then
-        setStatus("Впиши RAW_BASE в loader.lua (GitHub raw ссылку на папку со скриптами).", C.err)
-        return
-    end
-    setStatus("Загрузка " .. crack.name .. " с GitHub…", C.accent2)
+    setStatus("loading " .. crack.name .. " ...", C.text)
     task.spawn(function()
         local source, err = httpGet(url)
         if not source or #source < 16 then
-            setStatus("Не скачался " .. crack.name .. ": " .. tostring(err or "пустой ответ"), C.err)
+            setStatus("download failed: " .. tostring(err or "empty / 404"), C.red)
             return
         end
         local compiler = loadstring or load
         if type(compiler) ~= "function" then
-            setStatus("Нет loadstring в этом экзекьюторе.", C.err)
+            setStatus("no loadstring in executor", C.red)
             return
         end
         local ok, fn = pcall(compiler, source, "@" .. crack.id .. ".lua")
         if not ok or type(fn) ~= "function" then
-            setStatus("Ошибка компиляции " .. crack.name .. ": " .. tostring(fn), C.err)
+            setStatus("compile error: " .. tostring(fn), C.red)
             return
         end
-        setStatus("Запуск " .. crack.name .. "…", C.accent2)
+        setStatus("running " .. crack.name .. " ...", C.green)
         panel.Visible = false
         toggle.Visible = true
         local ok2, runErr = pcall(fn)
         if not ok2 then
-            setStatus("Ошибка " .. crack.name .. ": " .. tostring(runErr), C.err)
+            setStatus("runtime error: " .. tostring(runErr), C.red)
         else
-            setStatus(crack.name .. " загружен.", C.ok)
+            setStatus(crack.name .. " loaded", C.green)
         end
     end)
 end
+
 for i, crack in ipairs(CRACKS) do
     local card = Instance.new("TextButton")
     card.Name = "Crack_" .. tostring(crack.id)
-    card.Size = UDim2.new(1, 0, 0, 64)
+    card.Size = UDim2.new(1, 0, 0, 58)
     card.BackgroundColor3 = C.card
     card.BorderSizePixel = 0
     card.AutoButtonColor = false
     card.Text = ""
     card.LayoutOrder = i
     card.Parent = list
-    corner(card, 12)
-    local bar = Instance.new("Frame")
-    bar.Size = UDim2.new(0, 4, 1, -20)
-    bar.Position = UDim2.new(0, 10, 0, 10)
-    bar.BackgroundColor3 = i % 2 == 0 and C.accent2 or C.accent
-    bar.BorderSizePixel = 0
-    bar.Parent = card
-    corner(bar, 99)
+    border(card, C.line)
+
+    local arrow = Instance.new("TextLabel")
+    arrow.Size = UDim2.new(0, 20, 1, 0)
+    arrow.Position = UDim2.new(0, 10, 0, 0)
+    arrow.BackgroundTransparency = 1
+    arrow.Text = ">"
+    arrow.TextColor3 = C.dim
+    arrow.Font = FONT_BOLD
+    arrow.TextSize = 14
+    arrow.Parent = card
+
     local name = Instance.new("TextLabel")
-    name.Size = UDim2.new(1, -160, 0, 24)
-    name.Position = UDim2.new(0, 28, 0, 10)
+    name.Size = UDim2.new(1, -150, 0, 22)
+    name.Position = UDim2.new(0, 30, 0, 8)
     name.BackgroundTransparency = 1
     name.Text = crack.name
     name.TextColor3 = C.text
-    name.Font = Enum.Font.GothamBold
-    name.TextSize = 16
+    name.Font = FONT_BOLD
+    name.TextSize = 15
     name.TextXAlignment = Enum.TextXAlignment.Left
     name.Parent = card
+
     local desc = Instance.new("TextLabel")
-    desc.Size = UDim2.new(1, -160, 0, 18)
-    desc.Position = UDim2.new(0, 28, 0, 34)
+    desc.Size = UDim2.new(1, -150, 0, 16)
+    desc.Position = UDim2.new(0, 30, 0, 30)
     desc.BackgroundTransparency = 1
     desc.Text = crack.desc or ""
-    desc.TextColor3 = C.muted
-    desc.Font = Enum.Font.GothamMedium
+    desc.TextColor3 = C.dim
+    desc.Font = FONT
     desc.TextSize = 12
     desc.TextXAlignment = Enum.TextXAlignment.Left
     desc.Parent = card
+
     local play = Instance.new("TextButton")
-    play.Size = UDim2.new(0, 92, 0, 34)
-    play.Position = UDim2.new(1, -108, 0, 15)
-    play.BackgroundColor3 = C.accent
+    play.Size = UDim2.new(0, 92, 0, 30)
+    play.Position = UDim2.new(1, -104, 0, 14)
+    play.BackgroundColor3 = C.black
     play.BorderSizePixel = 0
-    play.Text = "Запустить"
-    play.TextColor3 = C.text
-    play.Font = Enum.Font.GothamBold
+    play.Text = "[ run ]"
+    play.TextColor3 = C.green
+    play.Font = FONT_BOLD
     play.TextSize = 13
     play.Parent = card
-    corner(play, 9)
-    local function hover(on)
-        TweenService:Create(card, TweenInfo.new(0.12), {
-            BackgroundColor3 = on and C.cardHover or C.card,
-        }):Play()
-    end
-    card.MouseEnter:Connect(function() hover(true) end)
-    card.MouseLeave:Connect(function() hover(false) end)
+    border(play, C.line)
+
+    card.MouseEnter:Connect(function()
+        card.BackgroundColor3 = C.hover
+        arrow.TextColor3 = C.green
+    end)
+    card.MouseLeave:Connect(function()
+        card.BackgroundColor3 = C.card
+        arrow.TextColor3 = C.dim
+    end)
+
     local function activate()
-        setStatus("Выбран кряк: " .. crack.name, C.text)
         runCrack(crack)
     end
     card.Activated:Connect(activate)
     play.Activated:Connect(activate)
 end
+
 local toggle = Instance.new("TextButton")
 toggle.Name = "Toggle"
-toggle.Size = UDim2.new(0, 54, 0, 54)
-toggle.Position = UDim2.new(0, 18, 1, -72)
-toggle.BackgroundColor3 = C.panel
+toggle.Size = UDim2.new(0, 52, 0, 52)
+toggle.Position = UDim2.new(0, 16, 1, -68)
+toggle.BackgroundColor3 = C.black
 toggle.BorderSizePixel = 0
 toggle.Text = "ai.cc"
-toggle.TextColor3 = C.accent
-toggle.Font = Enum.Font.GothamBold
-toggle.TextSize = 13
+toggle.TextColor3 = C.green
+toggle.Font = FONT_BOLD
+toggle.TextSize = 12
 toggle.Visible = false
 toggle.Parent = root
-corner(toggle, 999)
-stroke(toggle, C.accent, 1.5, 0.25)
+border(toggle, C.line)
+
 toggle.Activated:Connect(function()
     panel.Visible = not panel.Visible
 end)
+
 minBtn.Activated:Connect(function()
     panel.Visible = false
     toggle.Visible = true
 end)
+
 closeBtn.Activated:Connect(function()
     root:Destroy()
 end)
+
 UserInputService.InputBegan:Connect(function(input, processed)
     if processed then return end
     if input.KeyCode == Enum.KeyCode.RightControl then
@@ -320,6 +341,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
         toggle.Visible = true
     end
 end)
+
 local dragging, dragInput, dragStart, startPos = false, nil, nil, nil
 header.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -349,4 +371,5 @@ UserInputService.InputChanged:Connect(function(input)
         )
     end
 end)
-setStatus("Готов. Выбери кряк.", C.muted)
+
+setStatus("ready", C.dim)
